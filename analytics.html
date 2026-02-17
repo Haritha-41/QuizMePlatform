@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Analytics • Smart Adaptive Quiz (Supabase)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#135bec",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101622",
+            "card-dark": "#1c2636",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <style>
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display overflow-x-hidden min-h-screen flex flex-col">
+  <div class="flex h-screen w-full overflow-hidden">
+    <!-- Sidebar -->
+    <div
+      class="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] p-4 lg:flex">
+      <div class="flex flex-col gap-8">
+        <!-- Branding -->
+        <div class="flex items-center gap-3 px-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
+            <span class="material-symbols-outlined">school</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="text-base font-bold leading-normal text-slate-900 dark:text-white">Smart Adaptive Quiz</h1>
+            <p class="text-xs font-normal text-slate-500 dark:text-slate-400">Student Portal</p>
+          </div>
+        </div>
+        <!-- Navigation -->
+        <nav class="flex flex-col gap-2">
+          <a class="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            href="index.html">
+            <span class="material-symbols-outlined text-xl">quiz</span>
+            <span class="text-sm font-medium">Quiz</span>
+          </a>
+          <a class="flex items-center gap-3 rounded-lg bg-primary/10 px-3 py-2 text-primary dark:text-primary"
+            href="analytics.html">
+            <span class="material-symbols-outlined text-xl">analytics</span>
+            <span class="text-sm font-medium">Analytics</span>
+          </a>
+          <a class="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            href="admin.html">
+            <span class="material-symbols-outlined text-xl font-semibold">checklist</span>
+            <span class="text-sm font-medium">Admin</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 flex-col overflow-y-auto overflow-x-hidden bg-background-light dark:bg-background-dark">
+      <!-- Mobile Header -->
+      <header class="flex items-center justify-between bg-white dark:bg-[#151b28] p-4 shadow-sm lg:hidden">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">school</span>
+          <span class="font-bold text-slate-900 dark:text-white">Smart Adaptive Quiz</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="px-3 py-2 text-sm">Quiz</a>
+          <a href="analytics.html" class="px-3 py-2 text-sm font-semibold">Analytics</a>
+          <a href="admin.html" class="px-3 py-2 text-sm">Admin</a>
+        </div>
+      </header>
+
+      <main class="flex flex-col gap-6 p-4 lg:p-8 max-w-[1600px] mx-auto w-full">
+        <!-- Breadcrumbs -->
+        <div class="flex flex-wrap gap-2 items-center text-sm">
+          <a class="text-slate-400 hover:text-primary transition-colors" href="index.html">Quiz</a>
+          <span class="text-slate-600 dark:text-slate-600">/</span>
+          <span class="text-slate-900 dark:text-white font-medium">Analytics</span>
+        </div>
+
+        <!-- Page Heading -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+          <div class="flex flex-col gap-2">
+            <h1
+              class="text-slate-900 dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">
+              Analytics Dashboard</h1>
+            <p class="text-slate-500 dark:text-slate-400 text-base font-normal">Your attempts are stored in Supabase
+              (filtered by your device id).</p>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Total Attempts -->
+          <div
+            class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-3 mb-1">
+              <div class="p-2 rounded-lg bg-blue-500/10 text-primary">
+                <span class="material-symbols-outlined text-[20px]">history</span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Attempts</p>
+            </div>
+            <div id="summaryBox">
+              <p class="text-slate-900 dark:text-white text-3xl font-bold leading-tight pl-1">0</p>
+              <p class="text-slate-400 text-xs pl-1">Loading...</p>
+            </div>
+          </div>
+
+          <!-- Avg Accuracy -->
+          <div
+            class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-3 mb-1">
+              <div class="p-2 rounded-lg bg-purple-500/10 text-purple-500">
+                <span class="material-symbols-outlined text-[20px]">analytics</span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Avg Accuracy</p>
+            </div>
+            <div id="avgAccuracyBox">
+              <p class="text-slate-900 dark:text-white text-3xl font-bold leading-tight pl-1">0%</p>
+              <p class="text-slate-400 text-xs pl-1">-</p>
+            </div>
+          </div>
+
+          <!-- Avg Time -->
+          <div
+            class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-3 mb-1">
+              <div class="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
+                <span class="material-symbols-outlined text-[20px]">timer</span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Avg Time</p>
+            </div>
+            <div id="avgTimeBox">
+              <p class="text-slate-900 dark:text-white text-3xl font-bold leading-tight pl-1">0s</p>
+              <p class="text-slate-400 text-xs pl-1">-</p>
+            </div>
+          </div>
+
+          <!-- Latest Attempt -->
+          <div
+            class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-3 mb-1">
+              <div class="p-2 rounded-lg bg-green-500/10 text-green-500">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Latest Attempt</p>
+            </div>
+            <div id="latestBox">
+              <p class="text-slate-900 dark:text-white text-3xl font-bold leading-tight pl-1">-</p>
+              <p class="text-slate-400 text-xs pl-1">No attempts yet</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Score Chart -->
+          <div
+            class="flex flex-col rounded-xl bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h3 class="text-slate-900 dark:text-white text-lg font-bold">Scores (History)</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Correct vs Total answers</p>
+              </div>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="scoreChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Accuracy Chart -->
+          <div
+            class="flex flex-col rounded-xl bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h3 class="text-slate-900 dark:text-white text-lg font-bold">Accuracy % (History)</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Performance over time</p>
+              </div>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="accuracyChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div
+            class="flex flex-col rounded-xl bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h3 class="text-slate-900 dark:text-white text-lg font-bold">Time Taken (History)</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Duration per attempt in seconds</p>
+              </div>
+            </div>
+            <div class="relative w-full h-64">
+              <canvas id="timeChart"></canvas>
+            </div>
+          </div>
+          <!-- Empty space for future charts or can be removed -->
+          <div></div>
+        </div>
+
+        <!-- Past Attempts Table -->
+        <div
+          class="flex flex-col rounded-xl bg-white dark:bg-card-dark border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h3 class="text-slate-900 dark:text-white text-lg font-bold">Past Attempts</h3>
+          </div>
+          <div id="attemptsTable" class="overflow-x-auto custom-scrollbar">
+            <div class="p-6 text-center text-slate-500 dark:text-slate-400">Loading attempts...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/analytics.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local env (if you add later)
+.env
+.env.*
+!.env.example
+
+# Build outputs (if you add tooling later)
+dist/
+build/

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Admin • Smart Adaptive Quiz (Supabase)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#135bec",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101622",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white">
+  <div class="flex h-screen w-full overflow-hidden">
+    <!-- Sidebar -->
+    <div
+      class="hidden w-64 shrink-0 flex-col justify-between border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] p-4 lg:flex">
+      <div class="flex flex-col gap-8">
+        <!-- Branding -->
+        <div class="flex items-center gap-3 px-2">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
+            <span class="material-symbols-outlined">school</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="text-base font-bold leading-normal text-slate-900 dark:text-white">Smart Adaptive Quiz</h1>
+            <p class="text-xs font-normal text-slate-500 dark:text-slate-400">Admin Console</p>
+          </div>
+        </div>
+        <!-- Navigation -->
+        <nav class="flex flex-col gap-2">
+          <a class="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            href="index.html">
+            <span class="material-symbols-outlined text-xl">quiz</span>
+            <span class="text-sm font-medium">Quiz</span>
+          </a>
+          <a class="flex items-center gap-3 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            href="analytics.html">
+            <span class="material-symbols-outlined text-xl">analytics</span>
+            <span class="text-sm font-medium">Analytics</span>
+          </a>
+          <a class="flex items-center gap-3 rounded-lg bg-primary/10 px-3 py-2 text-primary dark:text-primary"
+            href="admin.html">
+            <span class="material-symbols-outlined text-xl font-semibold">checklist</span>
+            <span class="text-sm font-medium">Admin</span>
+          </a>
+        </nav>
+      </div>
+      <!-- Theme Toggle -->
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 flex-col overflow-y-auto overflow-x-hidden bg-background-light dark:bg-background-dark">
+      <!-- Mobile Header -->
+      <header class="flex items-center justify-between bg-white dark:bg-[#151b28] p-4 shadow-sm lg:hidden">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">school</span>
+          <span class="font-bold text-slate-900 dark:text-white">Smart Adaptive Quiz</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="px-3 py-2 text-sm">Quiz</a>
+          <a href="analytics.html" class="px-3 py-2 text-sm">Analytics</a>
+          <a href="admin.html" class="px-3 py-2 text-sm font-semibold">Admin</a>
+
+        </div>
+      </header>
+
+      <main class="flex flex-col gap-6 p-4 lg:p-8 max-w-[1600px] mx-auto w-full">
+        <!-- Page Heading -->
+        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Question Management</h2>
+            <p class="text-base text-slate-500 dark:text-slate-400">Manage, add, and edit quiz questions (RLS
+              protected).</p>
+          </div>
+        </div>
+
+        <!-- Auth Box -->
+        <!-- Auth Box -->
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <div class="xl:col-span-2">
+            <div id="authBox"
+              class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] p-6 shadow-sm">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Admin Login</h3>
+              <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                  <input id="email"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                    placeholder="Email" type="email" />
+                  <input id="password"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                    placeholder="Password" type="password" />
+                </div>
+                <div class="flex items-center gap-3">
+                  <button id="loginBtn"
+                    class="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/20 transition-all hover:bg-blue-600">
+                    <span class="material-symbols-outlined text-[20px]">login</span>
+                    Login
+                  </button>
+                  <button id="logoutBtn"
+                    class="hidden flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    Logout
+                  </button>
+                </div>
+                <div id="authMsg" class="text-sm text-slate-500 dark:text-slate-400"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Panel (Hidden until logged in) -->
+        <div id="adminPanel" class="hidden grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <!-- Add Question Form & Tools (2 columns) -->
+          <div class="xl:col-span-2 flex flex-col gap-6">
+            <!-- Add Question Card -->
+            <div
+              class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] p-6 shadow-sm">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">Add Question</h3>
+              <form class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Difficulty</label>
+                  <select id="difficulty"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary cursor-pointer">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Question</label>
+                  <input id="question"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                    placeholder="Enter your question..." type="text" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Option A</label>
+                    <input id="opt0"
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                      placeholder="Option A" type="text" />
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Option B</label>
+                    <input id="opt1"
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                      placeholder="Option B" type="text" />
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Option C</label>
+                    <input id="opt2"
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                      placeholder="Option C" type="text" />
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Option D</label>
+                    <input id="opt3"
+                      class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                      placeholder="Option D" type="text" />
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Correct Answer</label>
+                  <select id="answerIndex"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary cursor-pointer">
+                    <option value="0">A</option>
+                    <option value="1">B</option>
+                    <option value="2">C</option>
+                    <option value="3">D</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label class="text-sm font-medium text-slate-900 dark:text-slate-200">Explanation (Optional)</label>
+                  <input id="explanation"
+                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:border-primary focus:ring-2 focus:ring-primary"
+                    placeholder="Explanation for the answer..." type="text" />
+                </div>
+
+                <button id="addBtn" type="button"
+                  class="mt-2 flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/20 transition-all hover:bg-blue-600">
+                  <span class="material-symbols-outlined text-[20px]">add</span>
+                  Add Question
+                </button>
+
+                <div id="msgBox" class="text-sm text-slate-500 dark:text-slate-400"></div>
+              </form>
+            </div>
+
+            <!-- Seed / Import / Export Card -->
+            <div
+              class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] p-6 shadow-sm">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Seed / Import / Export</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Optional tools for managing questions.</p>
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap gap-3">
+                  <button id="seedBtn"
+                    class="flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">database</span>
+                    Seed Sample Questions
+                  </button>
+                  <button id="exportBtn"
+                    class="flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
+                    Export JSON
+                  </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <input id="importFile" type="file" accept="application/json"
+                    class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-sm text-slate-900 dark:text-white file:mr-4 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-blue-600 cursor-pointer" />
+                  <button id="importBtn"
+                    class="flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">upload</span>
+                    Import JSON
+                  </button>
+                </div>
+                <div id="seedMsg" class="text-sm text-slate-500 dark:text-slate-400"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Panel (1 column) -->
+          <div class="xl:col-span-1">
+            <!-- Empty space for future settings or can be removed -->
+          </div>
+        </div>
+
+        <!-- All Questions List -->
+        <div id="questionsWrapper" class="hidden mt-6">
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">All Questions</h3>
+          <div id="listBox"
+            class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151b28] shadow-sm overflow-hidden">
+            <!-- Questions will be dynamically populated here -->
+            <div class="p-6 text-center text-slate-500 dark:text-slate-400">Loading questions...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+
+</html>

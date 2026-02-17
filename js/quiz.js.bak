@@ -1,0 +1,231 @@
+// js/quiz.js
+import { applyTheme, wireThemeToggle } from "./settings.js";
+import { fetchQuestions, saveAttempt } from "./api.js";
+applyTheme(); wireThemeToggle();
+
+function escapeHtml(s) { return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"); }
+
+const qIndexEl = document.getElementById("qIndex");
+const qTotalEl = document.getElementById("qTotal");
+const qDiffEl = document.getElementById("qDiff");
+const qIndexDisplay = document.getElementById("qIndexDisplay");
+const qTotalDisplay = document.getElementById("qTotalDisplay");
+const qDiffDisplay = document.getElementById("qDiffDisplay");
+const timeLeftEl = document.getElementById("timeLeft");
+const timeLeftMobile = document.getElementById("timeLeftMobile");
+const questionTextEl = document.getElementById("questionText");
+const optionsBoxEl = document.getElementById("optionsBox");
+const startBtn = document.getElementById("startBtn");
+const submitBtn = document.getElementById("submitBtn");
+const resultBox = document.getElementById("resultBox");
+const reviewBox = document.getElementById("reviewBox");
+const startSection = document.getElementById("startSection");
+const questionBox = document.getElementById("questionBox");
+const progressBar = document.getElementById("progressBar");
+const progressPercent = document.getElementById("progressPercent");
+
+const QUIZ_LEN = 8, QUIZ_SECONDS = 90;
+const DIFFS = ["easy", "medium", "hard"];
+
+let allQuestions = [], askedIds = new Set(), currentQ = null, responses = [], timerId = null, timeLeft = QUIZ_SECONDS, currentDifficulty = "easy", actualQuizLen = QUIZ_LEN;
+
+startBtn.addEventListener("click", startQuiz);
+submitBtn.addEventListener("click", () => submitQuiz(false));
+
+function formatTime(seconds) {
+  const mins = Math.floor(Math.max(0, seconds) / 60);
+  const secs = Math.max(0, seconds) % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+function setTimeUI() {
+  const formatted = formatTime(timeLeft);
+  if (timeLeftEl) timeLeftEl.textContent = formatted;
+  if (timeLeftMobile) timeLeftMobile.textContent = formatted;
+}
+
+async function startQuiz() {
+  try {
+    startBtn.disabled = true; submitBtn.disabled = true;
+    resultBox.classList.add("hidden"); reviewBox.classList.add("hidden");
+    reviewBox.innerHTML = ""; optionsBoxEl.innerHTML = "";
+    if (startSection) startSection.classList.add("hidden");
+    if (questionBox) questionBox.classList.remove("hidden");
+    questionTextEl.textContent = "Loading questions...";
+
+    allQuestions = await fetchQuestions();
+    if (allQuestions.length < 3) {
+      questionTextEl.textContent = "Not enough questions in DB. Ask admin to add/seed questions.";
+      startBtn.disabled = false;
+      if (startSection) startSection.classList.remove("hidden");
+      if (questionBox) questionBox.classList.add("hidden");
+      return;
+    }
+
+    // Set actual quiz length to the minimum of QUIZ_LEN and available questions
+    actualQuizLen = Math.min(QUIZ_LEN, allQuestions.length);
+    askedIds = new Set(); responses = []; currentDifficulty = "easy";
+    timeLeft = QUIZ_SECONDS; setTimeUI();
+    clearInterval(timerId);
+    timerId = setInterval(() => { timeLeft -= 1; setTimeUI(); if (timeLeft <= 0) { clearInterval(timerId); submitQuiz(true); } }, 1000);
+
+    submitBtn.disabled = false;
+    renderNextQuestion();
+  } catch (e) {
+    console.error(e);
+    questionTextEl.textContent = "Error loading questions. Check Supabase URL/anon key + RLS policies.";
+    startBtn.disabled = false;
+    if (startSection) startSection.classList.remove("hidden");
+    if (questionBox) questionBox.classList.add("hidden");
+  }
+}
+
+function renderNextQuestion() {
+  if (responses.length >= actualQuizLen) { submitQuiz(true); return; }
+  currentQ = pickQuestion(currentDifficulty) || pickAnyRemaining();
+  if (!currentQ) { submitQuiz(true); return; }
+  askedIds.add(currentQ.id);
+
+  const currentIndex = responses.length + 1;
+  const progress = Math.round((currentIndex / actualQuizLen) * 100);
+
+  qIndexEl.textContent = String(currentIndex);
+  qTotalEl.textContent = String(actualQuizLen);
+  if (qIndexDisplay) qIndexDisplay.textContent = String(currentIndex);
+  if (qTotalDisplay) qTotalDisplay.textContent = String(actualQuizLen);
+
+  qDiffEl.textContent = currentQ.difficulty.toUpperCase();
+  if (qDiffDisplay) qDiffDisplay.textContent = `Difficulty: ${currentQ.difficulty.toUpperCase()}`;
+
+  if (progressBar) progressBar.style.width = `${progress}%`;
+  if (progressPercent) progressPercent.textContent = `${progress}%`;
+
+  questionTextEl.textContent = currentQ.question;
+  optionsBoxEl.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  (currentQ.options || []).forEach((opt, idx) => {
+    const label = document.createElement("label");
+    label.className = "group relative flex items-center p-4 rounded-lg border-2 border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-blue-50/50 dark:hover:bg-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-all duration-200";
+    label.innerHTML = `
+      <input class="peer sr-only" name="question_${currentQ.id}" type="radio" value="${idx}"/>
+      <div class="flex items-center justify-center w-8 h-8 rounded-full border-2 border-gray-300 dark:border-gray-600 peer-checked:border-primary peer-checked:bg-primary text-white mr-4 transition-all">
+        <span class="text-sm font-bold opacity-0 peer-checked:opacity-100">${letters[idx]}</span>
+      </div>
+      <span class="flex-1 text-base md:text-lg text-gray-700 dark:text-gray-200 group-hover:text-primary transition-colors">${escapeHtml(opt)}</span>
+      <div class="absolute inset-0 rounded-lg ring-2 ring-primary opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity"></div>
+    `;
+    label.querySelector("input").addEventListener("change", () => lockAnswer(idx));
+    optionsBoxEl.appendChild(label);
+  });
+}
+
+function lockAnswer(choiceIdx) {
+  [...optionsBoxEl.children].forEach((el, i) => {
+    const input = el.querySelector("input[type='radio']");
+    if (input) input.checked = (i === choiceIdx);
+  });
+  const isCorrect = choiceIdx === currentQ.answer_index;
+
+  responses.push({
+    question_id: currentQ.id,
+    difficulty: currentQ.difficulty,
+    question: currentQ.question,
+    options: currentQ.options,
+    answer_index: currentQ.answer_index,
+    explanation: currentQ.explanation,
+    user_index: choiceIdx,
+    is_correct: isCorrect
+  });
+
+  currentDifficulty = adjustDifficulty(currentDifficulty, isCorrect);
+  setTimeout(() => renderNextQuestion(), 300);
+}
+
+function adjustDifficulty(diff, isCorrect) {
+  let i = DIFFS.indexOf(diff); if (i < 0) i = 0;
+  i = isCorrect ? Math.min(DIFFS.length - 1, i + 1) : Math.max(0, i - 1);
+  return DIFFS[i];
+}
+function pickQuestion(diff) {
+  const pool = allQuestions.filter(q => q.difficulty === diff && !askedIds.has(q.id));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+function pickAnyRemaining() {
+  const pool = allQuestions.filter(q => !askedIds.has(q.id));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+
+async function submitQuiz(auto) {
+  clearInterval(timerId); timerId = null;
+  startBtn.disabled = false; submitBtn.disabled = true;
+  if (questionBox) questionBox.classList.add("hidden");
+
+  const total = responses.length;
+  const correct = responses.filter(r => r.is_correct).length;
+  const accuracy = total ? Math.round((correct / total) * 100) : 0;
+  const time_taken = QUIZ_SECONDS - Math.max(0, timeLeft);
+
+  try {
+    const attemptId = await saveAttempt({
+      total, correct, accuracy, time_taken,
+      answers: responses.map(r => ({ question_id: r.question_id, user_index: r.user_index, is_correct: r.is_correct }))
+    });
+
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `
+      <div class="flex flex-col gap-4">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">${auto ? "Auto-submitted" : "Quiz Submitted"} ✅</h2>
+        <div class="space-y-2 text-gray-700 dark:text-gray-300">
+          <div class="text-lg"><span class="font-semibold">Score:</span> ${correct}/${total}</div>
+          <div class="text-lg"><span class="font-semibold">Accuracy:</span> ${accuracy}%</div>
+          <div class="text-lg"><span class="font-semibold">Time Taken:</span> ${time_taken}s</div>
+          <div class="text-sm text-gray-500 dark:text-gray-400 mt-4">Attempt ID: ${escapeHtml(attemptId)}</div>
+        </div>
+        <a href="analytics.html" class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-primary hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 transition-all mt-4">
+          View Analytics
+        </a>
+      </div>
+    `;
+  } catch (e) {
+    console.error(e);
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML = `<div class="text-red-600 dark:text-red-400"><b>Could not save attempt to Supabase.</b> Check RLS policies for attempts.</div>`;
+  }
+
+  renderReview();
+
+  // Scroll to results after a brief delay to ensure DOM is updated
+  setTimeout(() => {
+    if (resultBox && !resultBox.classList.contains("hidden")) {
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 100);
+}
+
+function renderReview() {
+  reviewBox.classList.remove("hidden");
+  reviewBox.innerHTML = `<h2 class="text-2xl font-bold text-gray-900 dark:text-white">Attempt Review</h2><p class="text-gray-500 dark:text-gray-400 mb-6">Correct answer, your answer, and explanation.</p>`;
+  responses.forEach((r, idx) => {
+    const userText = r.user_index == null ? "Not answered" : r.options[r.user_index];
+    const correctText = r.options[r.answer_index];
+    const status = r.is_correct ? "✅ Correct" : "❌ Wrong";
+    const statusColor = r.is_correct ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400";
+    const div = document.createElement("div");
+    div.className = "border border-gray-200 dark:border-gray-700 rounded-lg p-6 mb-4";
+    div.innerHTML = `
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-gray-900 dark:text-white">Q${idx + 1}.</span>
+          <span class="px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded">${r.difficulty.toUpperCase()}</span>
+        </div>
+        <div class="${statusColor} font-semibold">${status}</div>
+      </div>
+      <div class="mb-4"><b class="text-gray-900 dark:text-white">${escapeHtml(r.question)}</b></div>
+      <div class="space-y-2 text-sm">
+        <div><span class="text-gray-500 dark:text-gray-400">Your answer:</span> <span class="font-medium text-gray-700 dark:text-gray-300">${escapeHtml(userText)}</span></div>
+        <div><span class="text-gray-500 dark:text-gray-400">Correct:</span> <span class="font-medium text-green-600 dark:text-green-400">${escapeHtml(correctText)}</span></div>
+        <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700"><span class="text-gray-500 dark:text-gray-400">Explanation:</span> <span class="text-gray-700 dark:text-gray-300">${escapeHtml(r.explanation || "-")}</span></div>
+      </div>
+    `;
+    reviewBox.appendChild(div);
+  });
+}
