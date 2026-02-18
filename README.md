@@ -7,7 +7,7 @@ QuizMe is a clean, modern quiz web app that supports **timed quizzes**, a **ques
 
 ---
 
-## 🚀 Features
+## Features
 - **Timed quiz experience** with progress + question navigator
 - **Flag for Review**, Previous/Next navigation, and clear status indicators
 - **Admin Question Management**
@@ -22,7 +22,7 @@ QuizMe is a clean, modern quiz web app that supports **timed quizzes**, a **ques
 
 ---
 
-## 🖼️ Screenshots
+## Screenshots
 
 | Quiz Home | Quiz Question |
 |---|---|
@@ -38,7 +38,7 @@ QuizMe is a clean, modern quiz web app that supports **timed quizzes**, a **ques
 
 ---
 
-## 🧰 Tech Stack
+## Tech Stack
 - **Frontend:** HTML, CSS, JavaScript
 - **Backend-as-a-Service:** Supabase (Postgres + Auth + RLS)
 - **Charts:** Chart.js
@@ -46,14 +46,14 @@ QuizMe is a clean, modern quiz web app that supports **timed quizzes**, a **ques
 
 ---
 
-## 📁 Pages
-- `index.html` → Quiz experience
-- `analytics.html` → Analytics dashboard
-- `admin.html` → Admin question management
+## Pages
+- `index.html` → Main Quiz Screen
+- `analytics.html` → Analytics Dashboard
+- `admin.html` → Admin Management
 
 ---
 
-## ✅ Quick Start (Local)
+## Quick Start (Local)
 ### Option A: VS Code Live Server (easiest)
 1. Open the project folder in VS Code  
 2. Install **Live Server** extension  
@@ -70,7 +70,7 @@ Open:
 
 ---
 
-## 🗄️ Supabase Setup (Database + RLS)
+## Supabase Setup (Database + RLS)
 1. Create a Supabase project  
 2. In Supabase Dashboard → **SQL Editor**, run:
    - `supabase/schema.sql`
@@ -81,7 +81,7 @@ Open:
 
 ---
 
-## 🔐 Admin Access (Question Management)
+## Admin Access (Question Management)
 To allow an authenticated user to access admin tools:
 1. Supabase Dashboard → **Authentication → Users** → create a user (email + password)
 2. Copy that user's **UUID**
@@ -92,32 +92,16 @@ insert into admin_users(user_id) values ('<UUID>');
 
 ---
 
-## 📦 Import / Export Questions (JSON)
+## Import / Export Questions (JSON)
 On the Admin page you can:
 - **Export JSON** (download your current question set)
 - **Import JSON** (upload questions in bulk)
 - **Seed Sample Questions** (optional starter data)
 
----
-
-## 🧩 Project Structure
-```bash
-.
-├── index.html
-├── analytics.html
-├── admin.html
-├── css/
-├── js/
-├── supabase/
-│   └── schema.sql
-└── assets/
-    ├── banner.svg
-    └── screenshots/
-```
 
 ---
 
-## 🗺️ Roadmap (Ideas)
+## Roadmap (Ideas)
 - Difficulty-based adaptive scoring
 - User accounts + per-user analytics
 - Question categories + search
