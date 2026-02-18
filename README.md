@@ -1,4 +1,4 @@
-# QuizMe 🧠✨  
+# QuizMe  
 **Smart Adaptive Quiz Platform with Admin Question Management + Analytics (Supabase + Postgres)**
 
 ![QuizMe Banner](assets/banner.png)
