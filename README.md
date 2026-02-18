@@ -53,23 +53,6 @@ QuizMe is a clean, modern quiz web app that supports **timed quizzes**, a **ques
 
 ---
 
-## Quick Start (Local)
-### Option A: VS Code Live Server (easiest)
-1. Open the project folder in VS Code  
-2. Install **Live Server** extension  
-3. Right-click `index.html` → **Open with Live Server**
-
-### Option B: Python HTTP server
-```bash
-python -m http.server 8000
-```
-Open:
-- Quiz: `http://localhost:8000/index.html`
-- Analytics: `http://localhost:8000/analytics.html`
-- Admin: `http://localhost:8000/admin.html`
-
----
-
 ## Supabase Setup (Database + RLS)
 1. Create a Supabase project  
 2. In Supabase Dashboard → **SQL Editor**, run:
